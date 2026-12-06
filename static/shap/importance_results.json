@@ -1,0 +1,102 @@
+{
+  "hypertension": {
+    "model": "RandomForestClassifier",
+    "sample_size": 120,
+    "features": [
+      [
+        "Age",
+        0.10978609014970392
+      ],
+      [
+        "BMI",
+        0.08195974481869271
+      ],
+      [
+        "Region",
+        0.03205755758964643
+      ],
+      [
+        "Wealth group",
+        0.018769046202722177
+      ],
+      [
+        "Residence",
+        0.005245676475082528
+      ],
+      [
+        "Smoking",
+        0.0
+      ]
+    ]
+  },
+  "diabetes": {
+    "model": "RandomForestClassifier",
+    "sample_size": 120,
+    "features": [
+      [
+        "Excessive thirst",
+        0.1598354961253784
+      ],
+      [
+        "Frequent urination",
+        0.15186226852574614
+      ],
+      [
+        "Gender",
+        0.09247314849597613
+      ],
+      [
+        "Sudden weight loss",
+        0.046143929526089346
+      ],
+      [
+        "Alopecia",
+        0.031178206625928517
+      ],
+      [
+        "partial paresis",
+        0.030238314766136466
+      ],
+      [
+        "Increased hunger",
+        0.02339774638276338
+      ],
+      [
+        "Irritability",
+        0.022706195987219555
+      ],
+      [
+        "Itching",
+        0.01687112963741466
+      ],
+      [
+        "delayed healing",
+        0.013403139631495262
+      ],
+      [
+        "Age",
+        0.012741526124436962
+      ],
+      [
+        "visual blurring",
+        0.012257387550725833
+      ],
+      [
+        "Genital thrush",
+        0.010535077057464075
+      ],
+      [
+        "muscle stiffness",
+        0.009987904339970322
+      ],
+      [
+        "Obesity",
+        0.007539449935257111
+      ],
+      [
+        "weakness",
+        0.005660366420127852
+      ]
+    ]
+  }
+}

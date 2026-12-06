@@ -1,0 +1,29 @@
+{
+  "records_used": 3291,
+  "positive_prevalence": 0.1528,
+  "accuracy": 0.774,
+  "precision": 0.3707,
+  "recall": 0.6825,
+  "f1": 0.4804,
+  "roc_auc": 0.7914,
+  "confusion_matrix": [
+    [
+      551,
+      146
+    ],
+    [
+      40,
+      86
+    ]
+  ],
+  "target_definition": "Hypertension label derived from valid averaged BP: systolic >= 140 mmHg OR diastolic >= 90 mmHg.",
+  "features": [
+    "v012",
+    "bmi",
+    "v463a",
+    "v190",
+    "v025",
+    "v024"
+  ],
+  "note": "Research prototype; not clinically validated."
+}

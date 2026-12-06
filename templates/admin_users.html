@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}Users · HealthAI{% endblock %}{% block content %}<section class="pagehead"><span class="kicker">ADMIN · USER MANAGEMENT</span><h1>Users.</h1><p>Search and manage provider and administrator accounts.</p></section><section class="content-card users clean-management"><div class="section-title"><div><h2>All accounts</h2></div><a class="textlink" href="{{url_for('user_new')}}">+ Add user</a></div><div class="management-toolbar"><div class="management-tabs"><button class="active" data-filter="all">All users</button><button data-filter="provider">Providers</button><button data-filter="admin">Admins</button></div><div class="searchbox">⌕ <input id="userSearch" placeholder="Search name, email or facility"></div></div><div class="tablewrap"><table id="usersTable"><thead><tr><th>User</th><th>Role</th><th>Facility</th><th>Status</th><th>Security</th><th>Actions</th></tr></thead><tbody>{% for u in users %}<tr data-role="{{u.role}}" data-search="{{(u.first_name ~ ' ' ~ u.last_name ~ ' ' ~ u.email ~ ' ' ~ (u.facility or ''))|lower}}"><td><div class="table-user">{% if u.photo %}<img src="{{url_for('static',filename='uploads/'+u.photo)}}">{% else %}<span>{{u.first_name[0]}}{{u.last_name[0]}}</span>{% endif %}<div><b>{{u.first_name}} {{u.last_name}}</b><small>{{u.email}}</small></div></div></td><td>{{u.role|title}}</td><td>{{u.facility or '—'}}</td><td><span class="status {{'on' if u.active else 'off'}}">{{'Active' if u.active else 'Inactive'}}</span></td><td><small>{{u.failed_attempts or 0}} / 5 failed</small>{% if u.deactivated_reason %}<small class="lock-reason">{{u.deactivated_reason}}</small>{% endif %}</td><td><div class="actions-mini"><a href="{{url_for('user_edit',uid=u.id)}}">Edit</a><form method="post" action="{{url_for('user_toggle',uid=u.id)}}"><button>{{'Deactivate' if u.active else 'Activate'}}</button></form><form method="post" action="{{url_for('user_delete',uid=u.id)}}"><button class="danger">Delete</button></form></div></td></tr>{% endfor %}</tbody></table></div><div class="pager"><span id="pageInfo"></span><div><button id="prevPage">←</button><button id="nextPage">→</button></div></div></section>{% endblock %}{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rows = [...document.querySelectorAll("#usersTable tbody tr")];
+    const search = document.getElementById("userSearch");
+    const tabs = [...document.querySelectorAll(".management-tabs button")];
+    const info = document.getElementById("pageInfo");
+    const prev = document.getElementById("prevPage");
+    const next = document.getElementById("nextPage");
+    let filter = "all", page = 1, per = 8;
+
+    function draw() {
+        const raw = (search.value || "").trim().toLowerCase();
+        /* Start matching automatically after 2 characters. Clearing restores all users. */
+        const q = raw.length >= 2 ? raw : "";
+        const matches = rows.filter(function (row) {
+            const roleMatch = filter === "all" || row.dataset.role === filter;
+            const searchMatch = !q || row.dataset.search.includes(q);
+            return roleMatch && searchMatch;
+        });
+        const pages = Math.max(1, Math.ceil(matches.length / per));
+        page = Math.min(page, pages);
+        rows.forEach(row => row.style.display = "none");
+        matches.slice((page - 1) * per, page * per).forEach(row => row.style.display = "");
+        info.textContent = `${matches.length} records · Page ${page} of ${pages}`;
+        prev.disabled = page <= 1;
+        next.disabled = page >= pages;
+    }
+
+    search.addEventListener("input", function () { page = 1; draw(); });
+    search.addEventListener("search", function () { page = 1; draw(); });
+    tabs.forEach(function (button) {
+        button.addEventListener("click", function () {
+            tabs.forEach(x => x.classList.remove("active"));
+            button.classList.add("active");
+            filter = button.dataset.filter;
+            page = 1;
+            draw();
+        });
+    });
+    prev.addEventListener("click", function () { if (page > 1) { page--; draw(); } });
+    next.addEventListener("click", function () { page++; draw(); });
+    draw();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Admin Dashboard · HealthAI{% endblock %}{% block content %}
+<section class="pagehead admin-overview-head"><span class="kicker">ADMINISTRATION</span><h1>System overview.</h1><p>A clean view of HyperGlyco. Open a section to manage records or review evidence.</p></section>
+<section class="admin-kpis"><article><small>USERS</small><b>{{users|length}}</b><span>Total accounts</span></article><article><small>PROVIDERS</small><b>{{providers}}</b><span>Registered providers</span></article><article><small>ASSESSMENTS</small><b>{{assessments}}</b><span>Combined assessments</span></article><article><small>PENDING</small><b>{{analytics.pending}}</b><span>Awaiting approval</span></article></section>
+<section class="admin-nav-grid">
+<a href="{{url_for('admin_users')}}"><span class="kicker">ACCESS</span><h2>User management</h2><p>Manage providers and administrators, account status and profile details.</p><b>Open users →</b></a>
+<a href="{{url_for('admin_approvals')}}"><span class="kicker">APPROVALS</span><h2>Provider approvals</h2><p>Review provider registrations before access to clinical decision-support tools is enabled.</p><b>{{analytics.pending}} pending →</b></a>
+<a href="{{url_for('admin_analytics')}}"><span class="kicker">ANALYTICS</span><h2>System analytics</h2><p>View weekly assessment activity, account status and both risk distributions.</p><b>View analytics →</b></a>
+<a href="{{url_for('admin_activity')}}"><span class="kicker">AUDIT TRAIL</span><h2>Activity log</h2><p>Review sign-ins, assessments, approvals and security events.</p><b>View activity →</b></a>
+<a href="{{url_for('model_info')}}"><span class="kicker">MODEL</span><h2>Model evidence</h2><p>Review held-out performance for hypertension and diabetes model heads.</p><b>View evidence →</b></a>
+<a href="{{url_for('account')}}"><span class="kicker">PROFILE</span><h2>Admin account</h2><p>Update your profile photo, account details and password.</p><b>Open account →</b></a>
+</section>
+<section class="content-card admin-recent"><div class="section-title"><div><span class="kicker">RECENT</span><h2>Latest activity</h2></div><a href="{{url_for('admin_activity')}}">View full audit trail →</a></div>{% for l in recent_logs %}<div class="log-row"><span class="log-dot"></span><div><b>{{l.action}}</b><p>{{l.detail or ''}}</p></div><time>{{l.created_at.strftime('%d %b · %H:%M')}}</time></div>{% else %}<p class="muted">No activity recorded yet.</p>{% endfor %}</section>
+{% endblock %}

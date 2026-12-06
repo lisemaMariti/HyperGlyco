@@ -1,0 +1,1 @@
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('focus',()=>e.scrollIntoView({block:'center',behavior:'smooth'})));

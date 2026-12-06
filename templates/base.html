@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+
+<head>
+
+    <!-- Load saved theme before page renders -->
+    <script>
+        (function () {
+            var theme =
+                localStorage.getItem("hyperglyco-theme") || "light";
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                theme
+            );
+        })();
+    </script>
+
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="description"
+        content="HyperGlyco - Hypertension and Diabetes Risk Intelligence"
+    >
+
+    <title>
+        {% block title %}HyperGlyco{% endblock %}
+    </title>
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Main stylesheet -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".toast-message").forEach(function (toast) {
+
+        let timer;
+
+        function closeToast() {
+            clearTimeout(timer);
+
+            toast.classList.add("toast-hide");
+
+            setTimeout(function () {
+                toast.remove();
+            }, 350);
+        }
+
+        timer = setTimeout(closeToast, 4000);
+
+        const closeButton = toast.querySelector(".toast-close");
+
+        if (closeButton) {
+            closeButton.addEventListener("click", closeToast);
+        }
+    });
+
+});
+</script>
+
+<body>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<header>
+
+
+    <!-- =====================================================
+         HYPERGLYCO LOGO
+    ====================================================== -->
+
+    <a
+        class="brand hyperglyco-brand"
+        href="{{ url_for('home') }}"
+        aria-label="HyperGlyco Home"
+    >
+
+        <span class="brand-text">
+
+            <span class="brand-name">
+
+                <span class="hyper">
+                    Hyper
+                </span><span class="glyco">Glyco</span>
+
+            </span>
+
+            <span class="brand-subtitle">
+                HYPERTENSION · DIABETES
+            </span>
+
+        </span>
+
+    </a>
+
+
+    <!-- =====================================================
+         MOBILE MENU BUTTON
+    ====================================================== -->
+
+    <button
+        class="menu"
+        type="button"
+        aria-label="Open navigation"
+        onclick="document.querySelector('nav').classList.toggle('open')"
+    >
+        ☰
+    </button>
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <nav class="hyper-dock-nav">
+
+
+        <!-- ================================================
+             PUBLIC USER
+        ================================================= -->
+
+        {% if not me %}
+
+            <a href="{{ url_for('home') }}">
+                Home
+            </a>
+
+            <a href="{{ url_for('learn') }}">
+                Learn
+            </a>
+
+            <a href="{{ url_for('symptoms') }}">
+                Symptoms
+            </a>
+
+            <a href="{{ url_for('facilities') }}">
+                Find Care
+            </a>
+
+            <a href="{{ url_for('provider_signup') }}">
+                Sign Up
+            </a>
+
+            <a
+                class="navbtn"
+                href="{{ url_for('login') }}"
+            >
+                Sign in
+            </a>
+
+
+       
+
+        {% elif me.role == 'admin' %}
+
+            <a href="{{ url_for('admin') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_users') }}">
+                Users
+            </a>
+
+            <a href="{{ url_for('admin_approvals') }}">
+                Approvals
+            </a>
+
+            <a href="{{ url_for('admin_analytics') }}">
+                Analytics
+            </a>
+
+            <a href="{{ url_for('admin_activity') }}">
+                Activity
+            </a>
+
+            <a href="{{ url_for('model_info') }}">
+                Model
+            </a>
+
+            <a href="{{ url_for('account') }}">
+                Account
+            </a>
+
+            <a
+                class="navbtn"
+                href="{{ url_for('logout') }}"
+            >
+                Sign out
+            </a>
+
+
+
+        {% else %}
+
+            <a href="{{ url_for('provider') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('assessment') }}">
+                New Assessment
+            </a>
+
+            <a href="{{ url_for('account') }}">
+                Account
+            </a>
+
+            <a
+                class="navbtn"
+                href="{{ url_for('logout') }}"
+            >
+                Sign out
+            </a>
+
+        {% endif %}
+
+
+
+        <!-- ================================================
+             LIGHT / DARK THEME SWITCH
+        ================================================= -->
+
+        <button
+            class="theme-switch"
+            id="themeSwitch"
+            type="button"
+            aria-label="Switch theme"
+            title="Switch theme"
+        >
+
+            <span class="sun">
+                ☀
+            </span>
+
+            <i>
+                <b></b>
+            </i>
+
+            <span class="moon">
+                ☾
+            </span>
+
+        </button>
+
+
+    </nav>
+
+</header>
+
+
+
+
+<div class="toast-container">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in msgs %}
+
+            <div class="toast-message toast-{{ category }}">
+                <span>{{ message }}</span>
+
+                <button type="button"
+                        class="toast-close"
+                        aria-label="Close">
+                    &times;
+                </button>
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+</div>
+
+
+
+{% block content %}
+{% endblock %}
+
+
+
+
+
+<footer>
+
+
+   
+
+    <div class="brand hyperglyco-brand">
+
+        <span class="brand-text">
+
+            <span class="brand-name">
+
+                <span class="hyper">
+                    Hyper
+                </span><span class="glyco">Glyco</span>
+
+            </span>
+
+            <span class="brand-subtitle">
+                HYPERTENSION · DIABETES
+            </span>
+
+        </span>
+
+    </div>
+
+
+    <p>
+        Hypertension &amp; diabetes awareness,
+        risk assessment and explainability.
+    </p>
+
+
+</footer>
+
+
+
+
+
+<script>
+
+(function () {
+
+    const root =
+        document.documentElement;
+
+    const button =
+        document.getElementById("themeSwitch");
+
+
+    function updateThemeButton() {
+
+        const darkMode =
+            root.getAttribute("data-theme") === "dark";
+
+
+        if (button) {
+
+            button.setAttribute(
+                "aria-label",
+                darkMode
+                    ? "Switch to light theme"
+                    : "Switch to dark theme"
+            );
+
+
+            button.setAttribute(
+                "title",
+                darkMode
+                    ? "Switch to light theme"
+                    : "Switch to dark theme"
+            );
+
+        }
+
+    }
+
+
+
+
+    if (button) {
+
+        button.addEventListener(
+            "click",
+            function () {
+
+                const currentTheme =
+                    root.getAttribute("data-theme");
+
+
+                const nextTheme =
+                    currentTheme === "dark"
+                        ? "light"
+                        : "dark";
+
+
+                /* Apply new theme */
+
+                root.setAttribute(
+                    "data-theme",
+                    nextTheme
+                );
+
+
+                /* Remember user's choice */
+
+                localStorage.setItem(
+                    "hyperglyco-theme",
+                    nextTheme
+                );
+
+
+                updateThemeButton();
+
+            }
+        );
+
+    }
+
+
+    updateThemeButton();
+
+    /* Mark the current navigation destination for a subtle active animation. */
+    const currentPath = window.location.pathname.replace(/\/$/, "") || "/";
+    document.querySelectorAll("header nav > a[href]").forEach(function (link) {
+        const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, "") || "/";
+        if (linkPath === currentPath && !link.classList.contains("navbtn")) {
+            link.classList.add("nav-current");
+            link.setAttribute("aria-current", "page");
+        }
+    });
+
+})();
+
+</script>
+
+
+
+
+
+<script>
+(function () {
+    const nav = document.querySelector(".hyper-dock-nav");
+    if (!nav) return;
+
+    const links = Array.from(nav.querySelectorAll("a:not(.navbtn)"));
+    const current = location.pathname.replace(/\/+$/, "") || "/";
+    let active = null, best = -1;
+
+    links.forEach(function (link) {
+        const path = new URL(link.href, location.origin).pathname.replace(/\/+$/, "") || "/";
+        const match = path === current || (path !== "/" && current.startsWith(path + "/"));
+        if (match && path.length > best) {
+            active = link;
+            best = path.length;
+        }
+
+        link.addEventListener("click", function () {
+            links.forEach(a => a.classList.remove("dock-departing"));
+            link.classList.add("dock-departing");
+        });
+    });
+
+    links.forEach(function (link) {
+        link.classList.remove("dock-active");
+        link.removeAttribute("aria-current");
+    });
+
+    if (active) {
+        active.classList.add("dock-active");
+        active.setAttribute("aria-current", "page");
+    }
+})();
+</script>
+
+{% block scripts %}
+{% endblock %}
+
+
+</body>
+
+</html>
