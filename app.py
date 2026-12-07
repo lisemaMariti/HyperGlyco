@@ -12,10 +12,11 @@ from dotenv import load_dotenv
 B=Path(__file__).resolve().parent
 load_dotenv(B/".env")
 (B/"instance").mkdir(exist_ok=True); (B/"static"/"uploads").mkdir(parents=True,exist_ok=True)
-app=Flask(__name__); app.config["SECRET_KEY"]=os.getenv("SECRET_KEY","dev-change-me")
+app=Flask(__name__); app.config["SECRET_KEY"]=os.getenv("SECRET_KEY") or secrets.token_hex(32)
 app.config["PERMANENT_SESSION_LIFETIME"]=timedelta(days=30)
 app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///"+str(B/"instance"/"app.db"); app.config["SQLALCHEMY_TRACK_MODIFICATIONS"]=False
 app.config["MAX_CONTENT_LENGTH"]=3*1024*1024
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("RENDER")))
 db=SQLAlchemy(app)
 HT=joblib.load(B/"models"/"hypertension_pipeline.joblib"); DM=joblib.load(B/"models"/"diabetes_pipeline.joblib")
 HM=json.loads((B/"models"/"metrics.json").read_text()); DMET=json.loads((B/"models"/"diabetes_metrics.json").read_text())
@@ -348,9 +349,15 @@ def user_delete(uid):
  else:flash("Deactivate this account instead; it owns assessment history or is your current account.","danger")
  return redirect(url_for("admin_users"))
 
-if __name__=="__main__":
+def initialize_database():
  with app.app_context():
   db.create_all()
-  if not User.query.filter_by(role="admin").first():
-   db.session.add(User(first_name="System",last_name="Administrator",email="admin@healthai.local",password_hash=generate_password_hash("Admin123!"),role="admin",active=True,approval_status="approved"));db.session.commit()
- app.run(debug=True)
+  email=os.getenv("ADMIN_EMAIL")
+  password=os.getenv("ADMIN_PASSWORD")
+  if email and password and not User.query.filter_by(role="admin").first():
+   db.session.add(User(first_name="System",last_name="Administrator",email=email.strip().lower(),password_hash=generate_password_hash(password),role="admin",active=True,approval_status="approved"));db.session.commit()
+
+initialize_database()
+
+if __name__=="__main__":
+ app.run(debug=False,host="0.0.0.0",port=int(os.getenv("PORT","5000")))
