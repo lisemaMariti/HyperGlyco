@@ -56,14 +56,8 @@ For an existing installation that needs database schema updates, make a backup f
 
 **Administrators** manage accounts and approvals, review analytics, audit activity and inspect model evaluation metrics.
 
-ADMIN CREDENTIALS:
-EMAIL:admin@healthai.local
-Password:
-Admin123!
-
-Healthcare-provider:
-lisema.mariti@bothouniversity.com
-lisema@123
+## Administrator setup
+Set private `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SECRET_KEY` environment variables before first startup. Never commit credentials. Existing accounts must be managed separately. Use fictional data only for public demonstrations.
 
 ## Models and results
 - `hypertension_pipeline.joblib` — trained on relevant Lesotho DHS records.
