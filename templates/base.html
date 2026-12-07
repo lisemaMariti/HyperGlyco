@@ -41,7 +41,7 @@
     <!-- Main stylesheet -->
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
+        href="{{ url_for('static', filename='css/style.css', v='mobile-2') }}"
     >
 
 </head>
@@ -121,7 +121,8 @@ document.addEventListener("DOMContentLoaded", function () {
         class="menu"
         type="button"
         aria-label="Open navigation"
-        onclick="document.querySelector('nav').classList.toggle('open')"
+        aria-expanded="false"
+        aria-controls="main-navigation"
     >
         ☰
     </button>
@@ -131,7 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
          NAVIGATION
     ====================================================== -->
 
-    <nav class="hyper-dock-nav">
+    <nav class="hyper-dock-nav" id="main-navigation">
 
 
         <!-- ================================================
@@ -471,6 +472,24 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 
+<script>
+(function(){
+ const menu=document.querySelector('header > .menu');
+ const nav=document.getElementById('main-navigation');
+ if(!menu||!nav)return;
+ function setOpen(open){
+  nav.classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',String(open));
+  menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+  menu.textContent=open?'×':'☰';
+ }
+ menu.addEventListener('click',()=>setOpen(!nav.classList.contains('open')));
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setOpen(false)));
+ document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))setOpen(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setOpen(false);menu.focus();}});
+ window.matchMedia('(max-width:900px)').addEventListener('change',()=>setOpen(false));
+})();
+</script>
 {% block scripts %}
 {% endblock %}
 
