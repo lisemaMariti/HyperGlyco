@@ -981,3 +981,5 @@ header{overflow:visible!important}
  .line-form .btn.wide{margin-top:12px}
  .login-password-field .password-visibility-toggle{top:auto;bottom:8px;transform:none}
 }
+
+.hg-social{display:grid;gap:10px;width:100%;margin:0 0 18px}.hg-social button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:not-allowed;opacity:1}.hg-social svg{width:21px;height:21px;flex:none}.hg-social small{font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}.hg-social-divider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:8px 0}.hg-social-divider:before,.hg-social-divider:after{content:"";height:1px;background:var(--line);flex:1}[data-theme="dark"] .hg-social button{background:#18232e;color:#eef2f7;border-color:#394654}[data-theme="dark"] .hg-social small{color:#aab7c6}@media(max-width:360px){.hg-social button{gap:6px;font-size:12px;padding:10px 6px}}
