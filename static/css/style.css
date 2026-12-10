@@ -990,3 +990,10 @@ header{overflow:visible!important}
 .install-app[hidden]{display:none!important}
 .install-app:hover{background:var(--orange2);border-color:var(--orange2)}
 @media(max-width:900px){.hyper-dock-nav .install-app{width:100%;margin:8px 0}}
+
+
+.hg-social a.hg-facebook{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.hg-social a.hg-facebook svg{width:21px;height:21px;flex:none}
+.hg-social a.hg-facebook:hover{border-color:#1877f2;background:rgba(24,119,242,.06)}
+[data-theme="dark"] .hg-social a.hg-facebook{background:#18232e;color:#eef2f7;border-color:#394654}
+@media(max-width:360px){.hg-social a.hg-facebook{gap:6px;font-size:12px;padding:10px 6px}}
