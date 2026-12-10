@@ -7,6 +7,7 @@ from datetime import datetime,timedelta,date
 from functools import wraps
 from email.message import EmailMessage
 import pandas as pd, numpy as np, joblib,json,os,secrets,smtplib,ssl,uuid
+from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 
 B=Path(__file__).resolve().parent
@@ -22,6 +23,16 @@ app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///"+str(B/"instance"/"app.db"); a
 app.config["MAX_CONTENT_LENGTH"]=3*1024*1024
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("RENDER")))
 db=SQLAlchemy(app)
+oauth=OAuth(app)
+oauth.register(
+ name="facebook",
+ client_id=os.getenv("FACEBOOK_CLIENT_ID"),
+ client_secret=os.getenv("FACEBOOK_CLIENT_SECRET"),
+ access_token_url="https://graph.facebook.com/v19.0/oauth/access_token",
+ authorize_url="https://www.facebook.com/v19.0/dialog/oauth",
+ api_base_url="https://graph.facebook.com/v19.0/",
+ client_kwargs={"scope":"email,public_profile"},
+)
 HT=joblib.load(B/"models"/"hypertension_pipeline.joblib"); DM=joblib.load(B/"models"/"diabetes_pipeline.joblib")
 HM=json.loads((B/"models"/"metrics.json").read_text()); DMET=json.loads((B/"models"/"diabetes_metrics.json").read_text())
 REGIONS={1:"Butha-Buthe",2:"Leribe",3:"Berea",4:"Maseru",5:"Mafeteng",6:"Mohale's Hoek",7:"Quthing",8:"Qacha's Nek",9:"Mokhotlong",10:"Thaba-Tseka"}
@@ -30,6 +41,12 @@ ALLOWED={"png","jpg","jpeg","webp"}
 
 class User(db.Model):
  id=db.Column(db.Integer,primary_key=True); first_name=db.Column(db.String(80),nullable=False); last_name=db.Column(db.String(80),nullable=False); email=db.Column(db.String(160),unique=True,nullable=False); password_hash=db.Column(db.String(255),nullable=False); role=db.Column(db.String(20),default="provider"); active=db.Column(db.Boolean,default=False); approval_status=db.Column(db.String(20),default="pending"); facility=db.Column(db.String(160)); photo=db.Column(db.String(255)); failed_attempts=db.Column(db.Integer,default=0); deactivated_reason=db.Column(db.String(160)); last_login=db.Column(db.DateTime); created_at=db.Column(db.DateTime,default=datetime.utcnow)
+class SocialIdentity(db.Model):
+ id=db.Column(db.Integer,primary_key=True)
+ provider=db.Column(db.String(30),nullable=False)
+ subject=db.Column(db.String(160),nullable=False)
+ user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False)
+ __table_args__=(db.UniqueConstraint("provider","subject",name="uq_social_provider_subject"),)
 class Assessment(db.Model):
  id=db.Column(db.Integer,primary_key=True); provider_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False); reference=db.Column(db.String(60)); ht_probability=db.Column(db.Float); dm_probability=db.Column(db.Float); ht_level=db.Column(db.String(20)); dm_level=db.Column(db.String(20)); ht_explanation=db.Column(db.Text); dm_explanation=db.Column(db.Text); created_at=db.Column(db.DateTime,default=datetime.utcnow)
 class ActivityLog(db.Model):
@@ -215,6 +232,69 @@ def login():
    log_activity("Signed in",f"{u.first_name} {u.last_name} signed in",u.id)
    return redirect(url_for("admin" if u.role=="admin" else "provider"))
  return render_template("login.html")
+
+@app.route("/auth/facebook")
+def facebook_login():
+ if not os.getenv("FACEBOOK_CLIENT_ID") or not os.getenv("FACEBOOK_CLIENT_SECRET"):
+  flash("Facebook sign-in is not configured yet. Please use email and password.","danger")
+  return redirect(url_for("login"))
+ callback=url_for("facebook_callback",_external=True)
+ return oauth.facebook.authorize_redirect(callback)
+
+@app.route("/auth/facebook/callback")
+def facebook_callback():
+ if request.args.get("error"):
+  flash("Facebook sign-in was cancelled or could not be completed.","danger")
+  return redirect(url_for("login"))
+ try:
+  token=oauth.facebook.authorize_access_token()
+  response=oauth.facebook.get("me?fields=id,first_name,last_name,email",token=token)
+  profile=response.json()
+  facebook_id=str(profile.get("id","")).strip()
+  email=(profile.get("email") or "").strip().lower()
+  if not facebook_id or not email:
+   flash("Facebook did not provide an email address. Enable email permission or use email sign-in.","danger")
+   return redirect(url_for("login"))
+  identity=SocialIdentity.query.filter_by(provider="facebook",subject=facebook_id).first()
+  if identity:
+   user=db.session.get(User,identity.user_id)
+  else:
+   user=User.query.filter_by(email=email).first()
+   if user:
+    identity=SocialIdentity(provider="facebook",subject=facebook_id,user_id=user.id)
+    db.session.add(identity)
+   else:
+    first=(profile.get("first_name") or "Facebook").strip()[:80]
+    last=(profile.get("last_name") or "User").strip()[:80]
+    user=User(first_name=first,last_name=last,email=email,password_hash=generate_password_hash(secrets.token_urlsafe(40)),role="provider",active=False,approval_status="pending")
+    db.session.add(user)
+    db.session.flush()
+    db.session.add(SocialIdentity(provider="facebook",subject=facebook_id,user_id=user.id))
+    db.session.commit()
+    flash("Your Facebook account has been registered. Provider access requires administrator approval.","success")
+    return redirect(url_for("login"))
+  if not user:
+   abort(403)
+  if not user.active:
+   flash("Your account is awaiting approval or is inactive. Contact an administrator if you need help.","danger")
+   return redirect(url_for("login"))
+  if user.role=="provider" and user.approval_status!="approved":
+   flash("Your provider registration is awaiting administrator approval.","danger")
+   return redirect(url_for("login"))
+  session.clear()
+  session["uid"]=user.id
+  session.permanent=True
+  user.last_login=datetime.utcnow()
+  user.failed_attempts=0
+  db.session.commit()
+  log_activity("Signed in with Facebook",f"{user.first_name} {user.last_name} signed in",user.id)
+  return redirect(url_for("admin" if user.role=="admin" else "provider"))
+ except Exception:
+  db.session.rollback()
+  app.logger.exception("Facebook OAuth sign-in failed")
+  flash("Facebook sign-in could not be completed. Please try again or use email sign-in.","danger")
+  return redirect(url_for("login"))
+
 @app.route("/logout")
 def logout():session.clear();return redirect(url_for("home"))
 @app.route("/forgot",methods=["GET","POST"])
