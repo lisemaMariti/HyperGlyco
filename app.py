@@ -1,4 +1,4 @@
-from flask import Flask,render_template,request,redirect,url_for,session,flash,abort
+from flask import Flask,render_template,request,redirect,url_for,session,flash,abort,send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash,check_password_hash
 from werkzeug.utils import secure_filename
@@ -12,7 +12,11 @@ from dotenv import load_dotenv
 B=Path(__file__).resolve().parent
 load_dotenv(B/".env")
 (B/"instance").mkdir(exist_ok=True); (B/"static"/"uploads").mkdir(parents=True,exist_ok=True)
-app=Flask(__name__); app.config["SECRET_KEY"]=os.getenv("SECRET_KEY") or secrets.token_hex(32)
+app=Flask(__name__)
+@app.get("/service-worker.js")
+def service_worker():
+ return send_from_directory(B/"static","service-worker.js",mimetype="application/javascript",headers={"Service-Worker-Allowed":"/","Cache-Control":"no-cache"})
+app.config["SECRET_KEY"]=os.getenv("SECRET_KEY") or secrets.token_hex(32)
 app.config["PERMANENT_SESSION_LIFETIME"]=timedelta(days=30)
 app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///"+str(B/"instance"/"app.db"); app.config["SQLALCHEMY_TRACK_MODIFICATIONS"]=False
 app.config["MAX_CONTENT_LENGTH"]=3*1024*1024
