@@ -17,6 +17,13 @@
     </script>
 
     <meta charset="utf-8">
+    <meta name="theme-color" content="#ff8a5b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="HyperGlyco">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="icon" href="{{ url_for('static', filename='icons/hyperglyco.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/hyperglyco.svg') }}">
 
     <meta
         name="viewport"
@@ -238,6 +245,8 @@ document.addEventListener("DOMContentLoaded", function () {
         <!-- ================================================
              LIGHT / DARK THEME SWITCH
         ================================================= -->
+
+        <button type="button" class="install-app" id="installApp" hidden>Install app</button>
 
         <button
             class="theme-switch"
@@ -488,6 +497,27 @@ document.addEventListener("DOMContentLoaded", function () {
  document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))setOpen(false);});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setOpen(false);menu.focus();}});
  window.matchMedia('(max-width:900px)').addEventListener('change',()=>setOpen(false));
+})();
+</script>
+<script>
+(function(){
+ let deferredPrompt=null;
+ const button=document.getElementById("installApp");
+ if(!button)return;
+ const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ if(standalone){button.hidden=true;return;}
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(isIOS){button.hidden=false;button.addEventListener("click",function(){alert("To install HyperGlyco, tap the Share button in Safari, then choose Add to Home Screen.");});}
+ window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();deferredPrompt=event;button.hidden=false;});
+ button.addEventListener("click",async function(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  button.hidden=true;
+ });
+ window.addEventListener("appinstalled",function(){button.hidden=true;});
+ if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/service-worker.js").catch(function(error){console.warn("App installation support unavailable",error);});});}
 })();
 </script>
 {% block scripts %}
