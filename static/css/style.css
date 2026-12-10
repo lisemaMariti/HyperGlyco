@@ -983,3 +983,10 @@ header{overflow:visible!important}
 }
 
 .hg-social{display:grid;gap:10px;width:100%;margin:0 0 18px}.hg-social button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:not-allowed;opacity:1}.hg-social svg{width:21px;height:21px;flex:none}.hg-social small{font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}.hg-social-divider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:8px 0}.hg-social-divider:before,.hg-social-divider:after{content:"";height:1px;background:var(--line);flex:1}[data-theme="dark"] .hg-social button{background:#18232e;color:#eef2f7;border-color:#394654}[data-theme="dark"] .hg-social small{color:#aab7c6}@media(max-width:360px){.hg-social button{gap:6px;font-size:12px;padding:10px 6px}}
+
+
+/* Progressive Web App install control */
+.install-app{border:1px solid var(--orange);background:var(--orange);color:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.install-app[hidden]{display:none!important}
+.install-app:hover{background:var(--orange2);border-color:var(--orange2)}
+@media(max-width:900px){.hyper-dock-nav .install-app{width:100%;margin:8px 0}}
