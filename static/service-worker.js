@@ -1,4 +1,4 @@
-const CACHE = "hyperglyco-static-v1";
+const CACHE = "hyperglyco-static-v2";
 const STATIC_ASSETS = ["/static/icons/hyperglyco.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting()));
