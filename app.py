@@ -248,7 +248,7 @@ def facebook_callback():
   return redirect(url_for("login"))
  try:
   token=oauth.facebook.authorize_access_token()
-  response=oauth.facebook.get("me?fields=id,first_name,last_name,email",token=token)
+  response=oauth.facebook.get("me?fields=id,first_name,last_name,email")
   profile=response.json()
   facebook_id=str(profile.get("id","")).strip()
   email=(profile.get("email") or "").strip().lower()
