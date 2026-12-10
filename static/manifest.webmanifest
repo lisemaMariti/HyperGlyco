@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "HyperGlyco – Health Risk Intelligence",
+  "short_name": "HyperGlyco",
+  "description": "Hypertension and diabetes risk assessment and health education.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#ff8a5b",
+  "categories": ["health", "medical", "education"],
+  "icons": [{"src": "/static/icons/hyperglyco.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
